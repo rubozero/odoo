@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Odoo
+.ipynb_checkpoints
+*.log
+
+# Docker y Datos (¡NO SUBIR ESTO!)
+/odoo_web_data/
+/odoo_db_data/
+/config/
+.env
+
+# VS Code
+.vscode/

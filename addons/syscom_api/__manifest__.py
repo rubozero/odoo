@@ -5,6 +5,7 @@
     'data': [
         'views/res_config_settings_view.xml',
         'views/products_template.xml',
+        'views/product_detail_template.xml',
     ],
     'installable': True,
 }

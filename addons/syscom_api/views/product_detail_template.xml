@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <template id="product_detail_page" name="Detalle de Producto SYSCOM">
+            <t t-call="website.layout">
+                <div class="container mt-5 mb-5">
+                    
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="/syscom">Catálogo</a></li>
+                            <li class="breadcrumb-item active" aria-current="page" t-esc="product.get('modelo')"/>
+                        </ol>
+                    </nav>
+
+                    <div class="row">
+                        <div class="col-md-6 text-center mb-4">
+                            <img t-att-src="product.get('img_portada')" 
+                                 class="img-fluid shadow rounded" 
+                                 style="max-height: 500px;" 
+                                 alt="Imagen del producto"/>
+                        </div>
+
+                        <div class="col-md-6">
+                            <h1 t-esc="product.get('titulo')" class="fw-bold mb-2"/>
+                            <h4 class="text-muted mb-4">
+                                Modelo: <span class="text-dark" t-esc="product.get('modelo')"/>
+                            </h4>
+                            
+                            <div class="p-3 bg-light rounded mb-4">
+                                <h3 class="text-primary fw-bold m-0">
+                                    $ <span t-esc="product.get('precio_lista')"/>
+                                </h3>
+                                <small class="text-muted">Precio de lista sugerido</small>
+                            </div>
+
+                            <div class="d-grid gap-2 mb-4">
+                                <button class="btn btn-success btn-lg" type="button">
+                                    <i class="fa fa-shopping-cart"/> Agregar al Carrito (Pronto)
+                                </button>
+                                <a t-att-href="product.get('link_privado')" target="_blank" class="btn btn-outline-secondary">
+                                    <i class="fa fa-external-link"/> Ver en SYSCOM.mx
+                                </a>
+                            </div>
+
+                            <div class="card mt-4">
+                                <div class="card-header fw-bold">Descripción</div>
+                                <div class="card-body">
+                                    <div t-out="product.get('descripcion')"/>
+                                    
+                                    <hr t-if="product.get('marca')"/>
+                                    <p t-if="product.get('marca')">
+                                        <strong>Marca:</strong> <span t-esc="product.get('marca')"/>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </template>
+    </data>
+</odoo>

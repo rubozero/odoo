@@ -24,3 +24,25 @@ class SyscomController(http.Controller):
         
         # 4. Renderizamos la plantilla (que crearemos en el siguiente paso)
         return request.render('syscom_api.products_page', vals)
+    
+    @http.route('/syscom/product/<string:product_id>', type='http', auth='public', website=True)
+    def product_detail(self, product_id, **kwargs):
+        """
+        Ruta de detalle: http://localhost:8069/syscom/product/12345
+        """
+        # 1. Llamar al servicio
+        service = request.env['syscom.service'].sudo()
+        
+        # 2. Obtener el detalle
+        product = service.get_product_detail(product_id)
+        
+        # 3. Si no existe o falla, redirigir al catálogo
+        if not product:
+            return request.redirect('/syscom')
+            
+        vals = {
+            'product': product,
+        }
+        
+        # 4. Renderizar la plantilla de detalle (que crearemos enseguida)
+        return request.render('syscom_api.product_detail_page', vals)

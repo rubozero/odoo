@@ -2,6 +2,7 @@ import requests
 import logging
 from odoo import models, api, _
 from odoo.exceptions import UserError
+from markupsafe import Markup
 
 _logger = logging.getLogger(__name__)
 
@@ -71,3 +72,34 @@ class SyscomService(models.AbstractModel):
         except Exception as e:
             _logger.error("Error buscando productos: %s", e)
             return []
+        
+    def get_product_detail(self, product_id):
+        """Obtiene los detalles completos de un producto por su ID."""
+        try:
+            token = self._get_access_token()
+        except Exception:
+            return None
+        
+        headers = {
+            'Authorization': f'Bearer {token}'
+        }
+        
+        # Endpoint: /productos/{id}
+        endpoint = f'{self.BASE_URL}/productos/{product_id}'
+
+        try:
+            _logger.info(f"Consultando producto ID: {product_id}")
+            response = requests.get(endpoint, headers=headers, timeout=15)
+            response.raise_for_status()
+            
+            data = response.json()
+            # SYSCOM suele devolver el objeto directo o dentro de una clave, 
+            # asumiremos que lo devuelve directo o ajustaremos según la respuesta.
+            if data.get('descripcion'):
+                data['descripcion'] = Markup(data['descripcion'])
+
+            return data
+
+        except Exception as e:
+            _logger.error("Error obteniendo detalle del producto %s: %s", product_id, e)
+            return None

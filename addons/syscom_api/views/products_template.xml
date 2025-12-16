@@ -33,7 +33,7 @@
                                             <h4 class="text-primary fw-bold">
                                                 $<t t-esc="product.get('precio_lista')"/>
                                             </h4>
-                                            <a href="#" class="btn btn-outline-secondary w-100 mt-2">Ver Detalles</a>
+                                            <a t-attf-href="/syscom/product/#{product.get('producto_id')}" class="btn btn-outline-secondary w-100 mt-2">Ver Detalles</a>
                                         </div>
                                     </div>
                                 </div>

@@ -22,21 +22,43 @@
 
                         <div class="col-md-6">
                             <h1 t-esc="product.get('titulo')" class="fw-bold mb-2"/>
+                            
                             <h4 class="text-muted mb-4">
                                 Modelo: <span class="text-dark" t-esc="product.get('modelo')"/>
                             </h4>
                             
-                            <div class="p-3 bg-light rounded mb-4">
+                            <div class="p-3 bg-light rounded mb-4 border">
                                 <h3 class="text-primary fw-bold m-0">
-                                    $ <span t-esc="product.get('precio_lista')"/>
+                                    $ <span t-esc="'{:.2f}'.format(product.get('precio_lista'))"/>
+                                    <small style="font-size: 0.5em; color: #666;">USD</small>
                                 </h3>
                                 <small class="text-muted">Precio de lista sugerido</small>
-                            </div>
 
+                                <hr class="my-3"/>
+
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <span class="fw-bold text-muted">Disponibilidad:</span>
+                                    
+                                    <t t-if="product.get('total_existencia') > 0">
+                                        <h5 class="text-success m-0 fw-bold">
+                                            <i class="fa fa-cubes"/> <t t-esc="product.get('total_existencia')"/> Unidades
+                                        </h5>
+                                    </t>
+                                    <t t-else="">
+                                        <h5 class="text-danger m-0 fw-bold">
+                                            <i class="fa fa-clock-o"/> Sobre Pedido
+                                        </h5>
+                                    </t>
+                                </div>
+                            </div>
                             <div class="d-grid gap-2 mb-4">
-                                <button class="btn btn-success btn-lg" type="button">
-                                    <i class="fa fa-shopping-cart"/> Agregar al Carrito (Pronto)
-                                </button>
+                                <form action="/syscom/cart/add" method="POST">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="product_id" t-att-value="product.get('producto_id')"/>
+                                    <button type="submit" class="btn btn-success btn-lg w-100 shadow-sm">
+                                        <i class="fa fa-shopping-cart"/> Agregar al Carrito
+                                    </button>
+                                </form>
                                 <a t-att-href="product.get('link_privado')" target="_blank" class="btn btn-outline-secondary">
                                     <i class="fa fa-external-link"/> Ver en SYSCOM.mx
                                 </a>
@@ -46,7 +68,6 @@
                                 <div class="card-header fw-bold">Descripción</div>
                                 <div class="card-body">
                                     <div t-out="product.get('descripcion')"/>
-                                    
                                     <hr t-if="product.get('marca')"/>
                                     <p t-if="product.get('marca')">
                                         <strong>Marca:</strong> <span t-esc="product.get('marca')"/>

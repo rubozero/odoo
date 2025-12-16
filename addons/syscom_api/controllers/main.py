@@ -5,44 +5,36 @@ class SyscomController(http.Controller):
     
     @http.route('/syscom', type='http', auth='public', website=True)
     def shop_syscom(self, busqueda='', **kwargs):
-        """
-        Ruta principal: http://localhost:8069/syscom
-        Acepta un parámetro opcional ?busqueda=algo
-        """
-        # 1. Llamamos a nuestro servicio (el cerebro que ya probamos)
         service = request.env['syscom.service'].sudo()
-        
-        # 2. Buscamos los productos (si no hay búsqueda, trae vacio o default)
-        # Si quieres que siempre cargue algo al inicio, cambia '' por 'cctv' o similar
         products = service.search_products(busqueda if busqueda else 'cctv')
-        
-        # 3. Preparamos los datos para la vista
-        vals = {
+        return request.render('syscom_api.products_page', {
             'products': products,
             'search_term': busqueda,
-        }
-        
-        # 4. Renderizamos la plantilla (que crearemos en el siguiente paso)
-        return request.render('syscom_api.products_page', vals)
+        })
     
     @http.route('/syscom/product/<string:product_id>', type='http', auth='public', website=True)
     def product_detail(self, product_id, **kwargs):
-        """
-        Ruta de detalle: http://localhost:8069/syscom/product/12345
-        """
-        # 1. Llamar al servicio
         service = request.env['syscom.service'].sudo()
-        
-        # 2. Obtener el detalle
         product = service.get_product_detail(product_id)
-        
-        # 3. Si no existe o falla, redirigir al catálogo
         if not product:
             return request.redirect('/syscom')
-            
-        vals = {
-            'product': product,
-        }
+        return request.render('syscom_api.product_detail_page', {'product': product})
+
+    @http.route('/syscom/cart/add', type='http', auth='public', methods=['POST'], website=True)
+    def cart_add(self, **post):
+        product_id_syscom = post.get('product_id')
+        service = request.env['syscom.service'].sudo()
         
-        # 4. Renderizar la plantilla de detalle (que crearemos enseguida)
-        return request.render('syscom_api.product_detail_page', vals)
+        # 1. Obtener datos frescos (precio real)
+        product_data = service.get_product_detail(product_id_syscom)
+        if not product_data:
+            return request.redirect('/syscom')
+
+        # 2. Sincronizar con Odoo
+        odoo_product_id = service.import_product_to_odoo(product_data)
+        
+        # 3. Agregar a la Orden de Venta
+        order = request.website.sale_get_order(force_create=True)
+        order._cart_update(product_id=odoo_product_id, add_qty=1)
+        
+        return request.redirect('/shop/cart')
